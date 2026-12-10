@@ -3,6 +3,8 @@ title: "Agents"
 description: "Connect and manage the AI agents you want to test in Arklex Platform."
 ---
 
+import { agentImagesPerReply, agentImageMb } from "/snippets/limits.mdx";
+
 An agent in Arklex Platform represents the AI system you want to test. Connecting an agent stores its API configuration once, so you can run simulations against it repeatedly without re-entering connection details.
 
 <Note>
@@ -90,17 +92,145 @@ On every turn, Arklex sends your messages followed by the full conversation so f
 **Custom HTTP** has these fields:
 
 - **Request Body Template**: the JSON body to send. It must include `{{message}}`, which Arklex replaces with the simulated user's message. Use the **Insert variable** buttons to add `{{chat_id}}` or `{{timestamp}}`. Each variable must be an entire string value, for example `"query": "{{message}}"`. **Import template** fills in the OpenAI (chat completions) template. It also replaces the **Endpoint URL**, **Headers**, and **Response Path**, and clears **Additional Fields**.
-- **Response Path**: the dot-path to the reply text in the response, for example `data.reply` or `choices.0.message.content`.
-- **Additional Fields**: optional. Other response fields to include in the reply, such as links. Each row has a **Path**, a **Label**, and a **Format**.
+- **Response Path**: the dot-path to the reply in the response, for example `data.reply` or `choices.0.message.content`. It can also point at a whole object or list, such as a list of UI parts. Arklex then writes it out as an indented outline, which is the reply the simulated user and the judge read. See [Agents that reply with a UI](#agents-that-reply-with-a-ui).
+- **Omit Keys**: optional, comma-separated. Keys with these names are removed everywhere in the response before Arklex reads any path, for example `id, imageUrl, metadata`. Use it to keep IDs, URLs, and metadata a person wouldn't see out of the reply.
+- **Image Paths**: optional, comma-separated. Paths to the images in the response, for example `parts[].image`. Arklex saves each image with the conversation. See [Keep the images your agent returns](#keep-the-images-your-agent-returns).
+- **Additional Fields**: optional. Other response fields to include in the reply, such as links. Each row has a **Path**, a **Label**, and a **Format**. Click **Path and Format help** for the syntax. For example, `items[].url` reads `url` from every element of the `items` list.
+- **UI Actions** and **Action Request Template**: optional. The on-screen actions the simulated user can take, and the body sent when it takes one. See [Agents that reply with a UI](#agents-that-reply-with-a-ui).
+- **Image Request Template**: optional. The body sent when the simulated user sends a scenario photo. See [Receive scenario photos](#receive-scenario-photos).
 
 Custom HTTP sends only the current message on each turn, not the conversation history. If your agent keeps state, use `{{chat_id}}` to identify the conversation. The endpoint must return a single JSON response, not a stream.
+
+### Agents that reply with a UI
+
+Some agents reply with cards, forms, and buttons instead of one block of text. A Custom HTTP connection can simulate them: the simulated user reads the screen as text, and replies by typing, by taking an on-screen action, or both.
+
+For example, a shopping assistant replies with this response:
+
+```json
+{
+  "parts": [
+    {
+      "kind": "text",
+      "text": "Here are two jackets under $150."
+    },
+    {
+      "kind": "card",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Ridge Shell",
+          "price": "$129",
+          "imageUrl": "https://cdn.example.com/p1.jpg"
+        },
+        {
+          "id": "p2",
+          "name": "Trail Parka",
+          "price": "$145",
+          "imageUrl": "https://cdn.example.com/p2.jpg"
+        }
+      ]
+    }
+  ],
+  "suggestions": ["Compare these", "Show warmer ones"]
+}
+```
+
+With **Response Path** set to `parts`, **Omit Keys** set to `imageUrl`, and an **Additional Fields** row with the path `suggestions` and the label `Suggested replies`, the simulated user reads:
+
+```text
+- kind: text
+  text: Here are two jackets under $150.
+- kind: card
+  products:
+    - id: p1
+      name: Ridge Shell
+      price: $129
+    - id: p2
+      name: Trail Parka
+      price: $145
+
+Suggested replies:
+Compare these
+Show warmer ones
+```
+
+The outline leaves out empty values. **Omit Keys** removes a key everywhere, so don't omit a key the simulated user needs for an action, such as the product `id` here.
+
+To let the simulated user take actions:
+
+1. Under **UI Actions**, add a row for each action. Click **+** next to **UI Actions** for another row. **Name** is the action as your endpoint expects it, for example `compareProducts`. **Description** tells the simulated user when the action applies and what data it takes, for example "Compare products. Data: `{"ids": [...]}` with the IDs shown on the card."
+2. In **Action Request Template**, enter the JSON body to send on a turn where the simulated user takes an action. Arklex sends it instead of the **Request Body Template**. Use the **Insert variable** buttons:
+
+| Variable | Replaced with |
+| --- | --- |
+| `{{action_name}}` | The name of the action taken. |
+| `{{action_data}}` | The action's data, as a JSON value rather than a string. |
+| `{{message}}` | The text typed with the action. Empty when there is none. |
+| `{{chat_id}}` | The conversation's ID. |
+| `{{timestamp}}` | The current UTC time in ISO 8601 format. |
+
+For example:
+
+```json
+{
+  "session": "{{chat_id}}",
+  "action": "{{action_name}}",
+  "data": "{{action_data}}",
+  "query": "{{message}}"
+}
+```
+
+On a turn where the simulated user compares the two jackets, `"data": "{{action_data}}"` becomes `"data": {"ids": ["p1", "p2"]}`.
+
+Each row needs both a name and a description, and names must be unique. If you add actions, the template is required. It must be a JSON object that includes `{{action_name}}` or `{{action_data}}` as an entire string value.
+
+During a simulation:
+
+- The first turn is always typed, since the agent hasn't shown a screen yet. After that, the simulated user takes an action when a real user looking at the screen would tap or fill it in. It uses only values the screen shows.
+- It takes an action that accepts or commits to an offer, such as adding to a cart, buying, booking, or reserving, only when one of its checklist items asks for that.
+- It picks a suggested reply by sending its text exactly as written.
+- The transcript records an action as a line under the typed text, for example `[Action: compareProducts] {"ids": ["p1", "p2"]}`. Judges and evaluations read the same line.
+
+### Receive scenario photos
+
+A scenario can include photos for the simulated user to send, such as a picture of a damaged product. See [Images](/scenarios#images). Only a Custom HTTP agent with an **Image Request Template** can receive them.
+
+In **Image Request Template**, enter the JSON body to send on a turn where the simulated user sends a photo. Arklex sends it instead of the **Request Body Template**. It must be a JSON object that includes `{{image}}` as an entire string value:
+
+| Variable | Replaced with |
+| --- | --- |
+| `{{image}}` | The photo as a data URI, for example `data:image/jpeg;base64,...`. |
+| `{{message}}` | The text typed with the photo. Empty when there is none. |
+| `{{chat_id}}` | The conversation's ID. |
+| `{{timestamp}}` | The current UTC time in ISO 8601 format. |
+
+```json
+{
+  "session": "{{chat_id}}",
+  "query": "{{message}}",
+  "image": "{{image}}"
+}
+```
+
+A turn sends one photo at most, and never a photo and an action together. If you run a scenario with photos against an agent without an **Image Request Template**, each of its conversations fails with an error that says the agent can't receive photos.
+
+### Keep the images your agent returns
+
+If your agent's replies include images, list where they are in **Image Paths**, using the same path syntax as **Additional Fields**. For example, `parts[].products[].imageUrl` finds both product images in the response above. Arklex reads these paths before **Omit Keys** applies, so you can keep an image URL out of the text the simulated user reads and still save its image.
+
+When a conversation is stored, Arklex downloads each image and saves it with the conversation. The images then show in the transcript under the agent's message, even after a signed URL expires. A value can be a full `http` or `https` URL, or a path that starts with `/`, which Arklex resolves against your endpoint's host.
+
+Arklex keeps up to {agentImagesPerReply} images per reply. Each image can be up to {agentImageMb} MB, in JPEG, PNG, WebP, or GIF format. An image that can't be saved shows as **Image unavailable** in the transcript, with the reason, such as `HTTP 403`, `timeout`, or `too large`, and a link to the original URL. A failed image never fails the conversation.
 
 ### Test and save
 
 Click **Test Connection** before saving. Arklex sends a test request using the current form values, so you don't need to save first.
 
-- On success, you see **Agent responded successfully**. For Custom HTTP, you also see the reply Arklex extracted and the full response body.
+- On success, you see **Agent responded successfully**. For Custom HTTP, you also see the reply Arklex extracted, as the simulated user would read it, and the full response body.
 - On failure, you see the error and what the server replied.
+
+For Custom HTTP, the test sends only the **Request Body Template**. It doesn't try the **Action Request Template** or the **Image Request Template**, so run a short simulation to check those.
 
 For Chat Completions, any successful (2xx) response passes the test. For A2A, Arklex checks that it can read the agent card.
 

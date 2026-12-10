@@ -126,7 +126,9 @@ Click any row to open the transcript. In the transcript view:
 - Use the left and right arrows to move between conversations.
 - Expand **Scenario** to see the goal, profile, checklist, and knowledge behind the conversation.
 - Click **N tool calls** under an agent message to see each tool call's arguments, result, and duration.
-- Use **Download** to save the transcript as TXT or JSON.
+- Photos the simulated user sent and images your agent returned show under the message. Click an image to open it full size in a new tab. See [Images](/scenarios#images) and [Keep the images your agent returns](/agents#keep-the-images-your-agent-returns).
+- For an agent that replies with a UI, an on-screen action the simulated user took shows as a line such as `[Action: compareProducts]` under its message. See [Agents that reply with a UI](/agents#agents-that-reply-with-a-ui).
+- Use **Download** to save the transcript as TXT or JSON. Downloads keep each photo's `[Image: ...]` line but not the images.
 
 A failed conversation shows a banner with the error. It keeps every turn completed before the failure.
 
@@ -160,7 +162,7 @@ Open the menu on any simulation row for these actions:
   </Accordion>
 
   <Accordion title='What does a "Failed" conversation mean?'>
-    Arklex couldn't complete the conversation. For example, the agent endpoint returned an error, timed out, or sent a response Arklex couldn't read. The transcript keeps the turns completed before the error. Evaluations list failed conversations as errors and don't score them.
+    Arklex couldn't complete the conversation. For example, the agent endpoint returned an error, timed out, or sent a response Arklex couldn't read. A conversation also fails when its scenario has photos and the agent has no **Image Request Template**. See [Receive scenario photos](/agents#receive-scenario-photos). The transcript keeps the turns completed before the error. Evaluations list failed conversations as errors and don't score them.
   </Accordion>
 
   <Accordion title="Can I run multiple simulations against the same agent at once?">
