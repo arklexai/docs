@@ -8,6 +8,7 @@ import {
   metricDescriptionChars,
   judgeMcpCallsPerTurn,
   judgeMcpCallsPerConversation,
+  judgeMcpSecondsPerConversation,
 } from "/snippets/limits.mdx";
 
 Metrics define what the LLM judge scores during an evaluation. Arklex Platform includes built-in metrics, and you can create custom metrics with your own scoring prompt.
@@ -127,7 +128,7 @@ When a metric uses MCP tools:
 
 - The user prompt template must include `{mcp_evidence}`, which holds the tool results.
 - A turn-scope metric must also include `{current_turn}`.
-- A turn-scope metric can make up to {judgeMcpCallsPerTurn} tool calls per turn and {judgeMcpCallsPerConversation} per conversation. Once it uses all {judgeMcpCallsPerConversation}, later turns are scored against what earlier turns found. A conversation-scope metric can make {judgeMcpCallsPerTurn} in total.
+- A turn-scope metric can make up to {judgeMcpCallsPerTurn} tool calls per turn and {judgeMcpCallsPerConversation} per conversation. Once it uses all {judgeMcpCallsPerConversation}, later turns are scored against what earlier turns found. The same happens once a conversation has spent {judgeMcpSecondsPerConversation} seconds gathering evidence, counted across all its turn-scope metrics. A conversation-scope metric can make {judgeMcpCallsPerTurn} in total.
 - A turn with nothing to check isn't scored.
 - With more than one tool, use the **Required** switch to mark the tools the judge must call.
 

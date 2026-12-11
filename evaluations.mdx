@@ -3,7 +3,7 @@ title: "Evaluations"
 description: "Grade simulation conversations with their scenario assertions, and optionally score them with an LLM judge."
 ---
 
-An evaluation grades the conversations from one simulation. Each conversation passes or fails based on its scenario's [assertions](/scenarios#assertions). You can also choose metrics for an LLM judge to score. Arklex then groups recurring problems into failure patterns, and reviewers can add their own scores with [annotations](/annotations).
+An evaluation grades the conversations from one simulation. Each conversation passes or fails based on its scenario's [assertions](/scenarios#assertions). You can also choose metrics for an LLM judge to score. Arklex Platform then groups recurring problems into failure patterns, and reviewers can add their own scores with [annotations](/annotations).
 
 <Note>
   New here? The [Quickstart](/quickstart) walks you through running your first evaluation end to end. This page is the full reference for every section and option.
@@ -42,7 +42,7 @@ Click **New Evaluation** on the Evaluations page. You can also start one from an
 </ParamField>
 
 <ParamField path="Simulation" type="string" required>
-  The simulation to evaluate. Only completed simulations can be evaluated. Search the list, or use **Filter** to show only simulations you created.
+  The simulation to evaluate. The list shows the 50 most recent simulations, leaving out failed ones. Search the list, or use **Filter** to show only simulations you created. Only completed simulations can be evaluated. If you choose one that is still pending or running, or was cancelled, creating the evaluation returns an error.
 </ParamField>
 
 <ParamField path="Metrics" type="array">
@@ -71,7 +71,7 @@ Use this for a quick pass or fail check, for example after you change your agent
 
 ## Read evaluation results
 
-The header shows the evaluation name and status. Below them, a line shows the agent and simulation (each links to its page), the judge model, and when the evaluation ran and who started it. While the evaluation runs, the header has a **Cancel Evaluation** button. After it finishes, the header has a **Re-evaluate** button.
+The header shows the evaluation name and status. A simulated-user evaluation also has an **Evaluating: Simulated user** badge. Below them, a line shows the agent and simulation (each links to its page), the judge model, and when the evaluation ran and who started it. While the evaluation runs, the header has a **Cancel Evaluation** button. After it finishes, the header has a **Re-evaluate** button.
 
 The results are split into tabs:
 
@@ -150,13 +150,13 @@ A table of every conversation:
 | --- | --- |
 | **Conv #** | The conversation number. |
 | **Result** | The conversation's [result](#overview-results). |
-| **Assertions** | How many of the scenario's assertions passed. |
 | **Scenario Name** | The scenario that generated the conversation. |
 | **Turns** | The number of exchanges. |
+| **Assertions** | How many of the scenario's assertions passed. |
 | **User Goal Completion** | Shown only when you select that metric. |
 | One column per metric | The conversation's score. For a turn scoped metric, the mean across turns. Hover to see the lowest turn. |
 
-Click **Columns** to show or hide metric columns. Your choice is remembered in this browser. Click **Load More** to see more than 100 conversations.
+**Result** and **Assertions** appear only when at least one conversation has a result. Click **Columns** to show or hide metric columns. Your choice is remembered in this browser. Click **Load More** to see more than 100 conversations.
 
 <Frame>
   ![Conversations table with each conversation's result, assertions, and metric scores](/images/evaluation-conversations.png)
