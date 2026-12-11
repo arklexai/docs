@@ -15,7 +15,7 @@
 - Use "Owner" not "Admin" for the highest-privilege role
 - Use "simulation" not "test run"
 - Use "evaluation" not "assessment" or "review"
-- Use "scenario" not "persona" (the persona is a field within a scenario)
+- Use "scenario" for one conversation to test. A "persona" is a saved type of customer in the persona library that scenarios are drawn from. The field that describes one simulated user is the "user profile"
 
 ## Style preferences
 

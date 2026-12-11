@@ -20,6 +20,10 @@ import {
   scenarioPhotos,
   scenarioPhotoMb,
   photoDescriptionChars,
+  personasPerOrg,
+  personaNameChars,
+  personaDescriptionChars,
+  personaTags,
 } from "/snippets/limits.mdx";
 
 In Arklex Platform, a scenario describes one kind of conversation to test: who the simulated user is, what they want, when they're done, and what your agent must do for the conversation to pass. A [simulation](/simulations) runs scenarios against your agent, and an [evaluation](/evaluations) grades the conversations.
@@ -98,7 +102,7 @@ A scenario can have up to {assertionsPerScenario} assertions, including at most 
 
 The profile is who the simulated user is: their background, tone, and situation, written to them as "You are...". It's the only description of itself the simulated user gets, along with the open checklist items. The simulated user doesn't invent details beyond those. If the agent asks for something they don't have, they say so. So put the details your agent will ask for, such as the last digits of a card or a date of birth, in the profile or the checklist.
 
-The profile also sets the simulated user's **patience**, a number from 2 to 5. When the assistant writes a scenario, it reads the patience from the profile: 2 for an impatient or busy persona, 3 by default. Patience changes on each agent reply:
+The profile also sets the simulated user's **patience**, a number from 2 to 5. When the assistant writes a scenario, it reads the patience from the profile: 2 for an impatient or busy user, 3 by default. Patience changes on each agent reply:
 
 - A reply that moves a checklist item forward restores one point, up to the starting value.
 - A reply that asks the user for information costs nothing.
@@ -145,7 +149,7 @@ In the transcript, the turn that sent a photo has the line `[Image: img_1]` foll
 
 Scenarios live in **scenario groups**. A group is a collection of related scenarios, such as all scenarios for a product area, support topic, or user segment. For example, a "Core Support" group could cover balances, transfers, and card issues.
 
-Go to **Scenarios** in the sidebar to see every group in your organization. To create one, click **Create group**, enter a **Name**, and click **Create**. If you leave the name blank, the group is called "Untitled group".
+Go to **Scenarios** in the sidebar. The **Groups** tab shows every group in your organization, and the **Persona library** tab holds your [personas](#persona-library). To create a group, click **Create group**, enter a **Name**, and click **Create**. If you leave the name blank, the group is called "Untitled group".
 
 Inside a group, you can:
 
@@ -155,6 +159,55 @@ Inside a group, you can:
 - Switch between the **Scenarios** tab (saved scenarios) and the **Drafts** tab (unsaved assistant sessions).
 
 To delete a group, open the menu on its card and click **Delete**. You can't delete a group while any of its scenarios is used by a simulation. Deleting a group also deletes its unsaved drafts.
+
+---
+
+## Persona library
+
+A persona is a type of customer your agent talks to, such as a first-time customer or a busy shift worker. When the assistant [builds scenarios](#build-with-the-assistant), it writes each simulated user's profile from a persona. The persona library keeps your organization's personas in one place, so every group and teammate can reuse them.
+
+Go to **Scenarios** in the sidebar and open the **Persona library** tab.
+
+Each persona has a **Name**, a **Description**, and optional **Tags**. Write the description in whatever form your team uses, a paragraph or a few labeled lines:
+
+```text
+Goals: sort out card problems fast, between shifts
+Knowledge: uses the mobile app, rarely calls support
+Temperament: polite, but loses patience with repeated questions
+Writing style: short messages, no punctuation, e.g. "card lost need new one"
+```
+
+A persona has no share of its own. You set how often each persona appears in each session, so teams that share the library can each use their own mix. See [Build with the assistant](#build-with-the-assistant).
+
+### Manage personas
+
+- **Create**: click **New persona**, fill in the fields, and click **Create persona**. Names must be unique in your organization, ignoring case.
+- **Edit**: click the pencil icon. Changing the name or description saves a new version. Scenarios already drawn from the persona keep the version they used. Changing only the tags doesn't create a version.
+- **Delete**: click the trash icon. Scenarios already drawn from the persona keep their own copy of its text.
+- **Search**: filter by name, description, or tag.
+
+The **Source** column shows where each persona came from: **Written here**, **Saved from a scenario session**, or **Imported**.
+
+Your organization can have up to {personasPerOrg} personas. A name can be up to {personaNameChars} characters, a description up to {personaDescriptionChars}, and a persona can have up to {personaTags} tags.
+
+### Import and export personas
+
+Click **Export** to download the listed personas as a JSON file. If you searched, only the matching personas are exported.
+
+Click **Import** to add personas from a JSON file: an export, or a list in your own team's format. Each persona needs a `name`. Every other field becomes a line of its description, so `"pain_points": "long hold times"` becomes `Pain points: long hold times`.
+
+```json
+[
+  {
+    "name": "Busy shift worker",
+    "goals": "Sort out card problems fast, between shifts",
+    "writing_style": "Short messages, no punctuation",
+    "tags": ["mobile"]
+  }
+]
+```
+
+A persona with the same name and description as one in the library is skipped. A persona with the same name but a different description isn't imported, and Arklex lists it with the reason. Shares or weights in the file are ignored, because you set them in each session.
 
 ---
 
@@ -196,8 +249,8 @@ Choose **Build with Assistant**. The assistant asks you a few questions about yo
 
     Only knowledge items with the **Success** status are listed. If an Owner has approved tools on your [MCP servers](/mcp-servers), you can also pick them as a source.
   </Step>
-  <Step title="Describe your customers">
-    Choose **Describe your customer segments** to paste your own research, or click **Suggest some for me**. You can also choose **None**. Next, add any attributes that should vary between simulated users, such as plan type or age.
+  <Step title="Choose personas">
+    Choose **Describe your personas**. Paste your own research, click **Suggest some for me**, or click **Add from library** to add personas from the [persona library](#persona-library). Give each library persona a share for this run, or leave them all blank to spread scenarios evenly. You can also choose **None**. Next, add any user attributes that should vary between simulated users, such as plan type or age.
   </Step>
   <Step title="Generate">
     Click **Generate** to write the scenarios. One run writes at most {scenariosPerRun} scenarios. To write more, click **Generate** again. Click **Stop** to cancel a run in progress.
@@ -211,9 +264,13 @@ Choose **Build with Assistant**. The assistant asks you a few questions about yo
   **Cloud only.** Building scenarios uses your plan's token allowance. If the allowance is used up, the assistant shows a **Go to billing** link. See [Billing](/settings#billing).
 </Note>
 
-**Edit the plan**: the **Plan** tab shows everything the assistant will use: knowledge, agent context, goals with their scenario counts, **Customer segments (optional)**, and **Persona attributes (optional)**. Edit any of them, then click **Save plan**. Set a goal's count to 0 to skip it.
+**Edit the plan**: the **Plan** tab shows everything the assistant will use: knowledge, agent context, goals with their scenario counts, **Personas (optional)**, and **User attributes (optional)**. Edit any of them, then click **Save plan**. Set a goal's count to 0 to skip it.
 
-**Review drafts**: each draft card shows the goal, the persona, the checklist, the assertions, and the knowledge. Use the icons on a card to edit, regenerate, or discard it. The assistant also flags problems on a card, for example a duplicate, a contradiction with your knowledge, or a goal that gives away the outcome. You can also ask in the chat for changes, for example "make the second customer less patient".
+**Set persona shares**: in **Personas**, each persona is a block with its name on the first line and its description below. Add `(weight N)` after a name to set its share of the session's scenarios, for example `Busy shift worker (weight 3)`. Shares are relative. Without any weights, scenarios are spread evenly. Once one persona has a weight, personas without one are left out.
+
+**Use the persona library**: click **Add from library** in **Personas** to add a saved persona. A library persona shows a **Library vN** badge, and each scenario drawn from it records that version. If you change its name or description in the session, it's no longer linked. To reuse a persona in other sessions, such as one the assistant suggested or found in your past conversations, click **Save to library** next to it. If you edited the plan, save it first.
+
+**Review drafts**: each draft card shows the goal, the user profile, the persona it was drawn from, the checklist, the assertions, and the knowledge. Use the icons on a card to edit, regenerate, or discard it. The assistant also flags problems on a card, for example a duplicate, a contradiction with your knowledge, a profile that contradicts its persona, or a goal that gives away the outcome. You can also ask in the chat for changes, for example "make the second customer less patient".
 
 **Choose a model**: the session header shows the model the assistant uses. You can change it before you send your first message. After that, click **Start over** to switch. Scenarios you already saved are kept.
 
@@ -230,7 +287,7 @@ If you attach a source after drafts were written, and some of them found no supp
 
 ### Build from conversation history
 
-Choose **From Conversation History** to start the same assistant, but from your past conversations. The assistant proposes goals, scenario counts, customer segments, and attributes based on what it finds. Click **Use it as it is** to accept the proposal, or **Adjust the counts** to change it. The session then continues with the knowledge question.
+Choose **From Conversation History** to start the same assistant, but from your past conversations. The assistant proposes goals, scenario counts, personas, and user attributes based on what it finds. Click **Use it as it is** to accept the proposal, or **Adjust the counts** to change it. The session then continues with the knowledge question.
 
 Upload a `.json` file with a list of conversations, or a `.jsonl` file with one conversation per line, up to {historyUploadMb} MB. Each conversation needs a `messages` list, and each message needs a `role` (`user`, `assistant`, or `bot`) and its `content`:
 
@@ -273,7 +330,7 @@ To add a photo, click **Add photo** in the **Images** section and choose a JPEG,
 
 If the scenario has attributes and you edit the profile, click **Sync attributes** to update the attributes to match.
 
-A scenario the assistant wrote for a customer segment shows that segment under **Customer segment**, below the profile. It records which segment the persona came from, and you can't edit it.
+A scenario the assistant wrote from a persona shows it under **Persona**, below the profile, with the persona's description. If the persona came from the library, a **Library vN** badge shows the version the scenario was drawn from. You can't edit this field.
 
 ### Save and regenerate
 
