@@ -21,6 +21,11 @@ import {
   scenarioPhotos,
   scenarioPhotoMb,
   photoDescriptionChars,
+  personasPerOrg,
+  personaNameChars,
+  personaDescriptionChars,
+  personaTags,
+  personaTagChars,
   conversationsPerScenarioMax,
   maxTurnsMax,
   concurrencyMax,
@@ -83,6 +88,7 @@ This page collects the limits that apply across Arklex Platform. Each section li
 | User goal checklist items | 1 to {checklistItems}, at least one Required. Each description up to {checklistItemChars} characters. |
 | Assertions per scenario | {assertionsPerScenario}, including at most one **Tool calls** assertion |
 | Photos per scenario | {scenarioPhotos}, each a JPEG, PNG, or WebP file up to {scenarioPhotoMb} MB, with a description up to {photoDescriptionChars} characters |
+| Personas in the persona library | {personasPerOrg} per organization, each with a name up to {personaNameChars} characters, a description up to {personaDescriptionChars} characters, and up to {personaTags} tags of {personaTagChars} characters. One import holds up to {personasPerOrg}. |
 
 See [Scenarios](/scenarios).
 

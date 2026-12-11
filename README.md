@@ -19,7 +19,7 @@ Preview runs at `http://localhost:3000`.
 | `overview.mdx` | Product overview |
 | `quickstart.mdx` | Getting started guide |
 | `agents.mdx` | Connecting and managing agents, including UI agents, scenario photos, and agent images |
-| `scenarios.mdx` | Scenario groups, assertions, images, and building scenarios |
+| `scenarios.mdx` | Scenario groups, the persona library, assertions, images, and building scenarios |
 | `simulations.mdx` | Running simulations |
 | `evaluations.mdx` | Scoring with evaluations |
 | `annotations.mdx` | Human annotation and calibration |
