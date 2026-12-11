@@ -17,6 +17,10 @@ description: "Common questions about connecting agents, running simulations, eva
   <Accordion title="What agent types does Arklex support?">
     Arklex supports three API types: **Chat Completions** (endpoints that follow the `/chat/completions` schema), **Agent to Agent (A2A)**, and **Custom HTTP** (any endpoint that takes and returns JSON). Agents built on LangChain, CrewAI, the OpenAI Agents SDK, or custom code connect through one of these without code changes.
   </Accordion>
+
+  <Accordion title="Can Arklex test an agent that replies with cards, buttons, or images?">
+    Yes, through a **Custom HTTP** connection. The simulated user reads your agent's cards and forms as text, and can take the on-screen actions you list. Scenarios can include photos for the simulated user to send, and Arklex saves the images your agent returns with each conversation. See [Agents that reply with a UI](/agents#agents-that-reply-with-a-ui), [Receive scenario photos](/agents#receive-scenario-photos), and [Keep the images your agent returns](/agents#keep-the-images-your-agent-returns).
+  </Accordion>
 </AccordionGroup>
 
 ## Simulations and evaluations

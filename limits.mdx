@@ -18,6 +18,9 @@ import {
   checklistItems,
   checklistItemChars,
   assertionsPerScenario,
+  scenarioPhotos,
+  scenarioPhotoMb,
+  photoDescriptionChars,
   conversationsPerScenarioMax,
   maxTurnsMax,
   concurrencyMax,
@@ -27,6 +30,8 @@ import {
   traceWaitMax,
   traceWaitDefault,
   freePlanConcurrentOps,
+  agentImagesPerReply,
+  agentImageMb,
   documentUploadMb,
   crawlLinksMax,
   crawlLinksDefault,
@@ -76,6 +81,7 @@ This page collects the limits that apply across Arklex Platform. Each section li
 | Knowledge passages per scenario | {knowledgePerScenario}, each with a name up to {knowledgeNameChars} characters and content up to {knowledgeContentChars} |
 | User goal checklist items | 1 to {checklistItems}, at least one Required. Each description up to {checklistItemChars} characters. |
 | Assertions per scenario | {assertionsPerScenario}, including at most one **Tool calls** assertion |
+| Photos per scenario | {scenarioPhotos}, each a JPEG, PNG, or WebP file up to {scenarioPhotoMb} MB, with a description up to {photoDescriptionChars} characters |
 
 See [Scenarios](/scenarios).
 
@@ -91,8 +97,9 @@ See [Scenarios](/scenarios).
 | Conversations per simulation | {conversationsPerSimulation} |
 | Trace wait time | {traceWaitMin} to {traceWaitMax} seconds (default {traceWaitDefault}) |
 | Simulations pending or running at once | {freePlanConcurrentOps} on the cloud Free plan. No limit on other plans or on self-hosted. |
+| Images saved per agent reply | {agentImagesPerReply}, each up to {agentImageMb} MB, in JPEG, PNG, WebP, or GIF format |
 
-See [Simulations](/simulations).
+See [Simulations](/simulations) and [Keep the images your agent returns](/agents#keep-the-images-your-agent-returns).
 
 ---
 

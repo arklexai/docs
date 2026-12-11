@@ -17,6 +17,9 @@ import {
   checklistItems,
   checklistItemChars,
   assertionsPerScenario,
+  scenarioPhotos,
+  scenarioPhotoMb,
+  photoDescriptionChars,
 } from "/snippets/limits.mdx";
 
 A scenario describes one kind of conversation to test: who the simulated user is, what they want, when they're done, and what your agent must do for the conversation to pass. A [simulation](/simulations) runs scenarios against your agent, and an [evaluation](/evaluations) grades the conversations.
@@ -39,6 +42,7 @@ This page uses one example throughout: a customer of a retail bank who lost thei
 | **User profile** | Who the simulated user is. It sets their voice and their patience. | Jordan Lee, a nurse finishing a night shift, who wants this sorted fast. |
 | **Agent context** | What your agent is and does. | A support assistant for a retail bank. |
 | **Knowledge** | The facts the agent's answers are checked against. | Lost cards are blocked right away. Replacements arrive in 5 business days. |
+| **Images** | Optional photos the simulated user can send the agent. | Not used. See [Images](#images). |
 
 During a simulation, the simulated user works through the checklist in the voice of its profile. After each agent reply, a judge checks which checklist items are met, and the conversation ends when every Required item is. The evaluation then grades the conversation with its assertions.
 
@@ -100,6 +104,8 @@ The profile also sets the simulated user's **patience**, a number from 2 to 5. W
 - A reply that asks the user for information costs nothing.
 - Any other reply costs one point. A reply that contradicts something the agent said earlier costs one more.
 
+The simulated user types the way the profile says this person types: message length, capitalization, punctuation, typos, and language. If the profile doesn't say, it keeps messages short, often a few words. Arklex doesn't polish or lengthen its messages. Profiles the assistant writes start with the person's situation, describe how they type, and end with two or three sample messages.
+
 When patience reaches 0, the simulated user gives up. Patience isn't shown in the app. It appears as `behavior.patience` when you export scenarios. Scenarios you import or write yourself start with a patience of 3.
 
 ### How a conversation ends
@@ -122,6 +128,16 @@ How a conversation ended doesn't decide whether it passes. A conversation that e
 <Tip>
   Ground scenarios in the same documents your agent uses. The judge can then check that the agent's answers stay faithful to them.
 </Tip>
+
+### Images
+
+A scenario can include up to {scenarioPhotos} photos for the simulated user to send, such as a picture of a damaged card or a leaking pipe. Use them to test an agent that takes photos from its users.
+
+Each photo has a description of up to {photoDescriptionChars} characters. The simulated user knows a photo only by its description, and decides when to send it: when the photo is what it's asking about, or when the agent asks to see it. The agent receives the photo itself and never sees the description. Judges and evaluations read the description too, so say plainly what the photo shows.
+
+Only a Custom HTTP agent with an **Image Request Template** can receive photos. If you run a scenario with photos against any other agent, its conversations fail with an error. See [Receive scenario photos](/agents#receive-scenario-photos).
+
+In the transcript, the turn that sent a photo has the line `[Image: img_1]` followed by the description, and the photo shows under the message. Each photo is sent at most once per conversation.
 
 ---
 
@@ -230,7 +246,7 @@ Reading a large file takes a few minutes. It keeps going if you leave the page.
 2. **Edit**: fill in or fix each scenario. Click **Add scenario** for another one.
 3. **Review**: check the summary and click **Import N Scenarios**, or **Save N Scenarios** if you wrote them manually. Scenarios with errors are skipped.
 
-Each scenario needs a **User Goal**, a **Checklist** with at least one Required item, a **User Profile**, and an **Agent Context**. **Scenario Name**, **Assertions**, and knowledge are optional. Nothing is generated for you, so write the checklist and assertions yourself.
+Each scenario needs a **User Goal**, a **Checklist** with at least one Required item, a **User Profile**, and an **Agent Context**. **Scenario Name**, **Assertions**, and knowledge are optional. Nothing is generated for you, so write the checklist and assertions yourself. To add photos, save the scenarios, then [edit](#edit-a-scenario) them.
 
 <Frame>
   ![The Edit step of Write Manually, with the lost card scenario's goal and checklist](/images/import-edit-step.png)
@@ -240,9 +256,11 @@ Each scenario needs a **User Goal**, a **Checklist** with at least one Required 
 
 ## Edit a scenario
 
-Open the scenario and click **Edit**. You can change the **User Profile**, **User Goal**, **User Goal Checklist**, **Assertions**, **Agent Context**, and **Knowledge**. Then click **Save**.
+Open the scenario and click **Edit**. You can change the **User Profile**, **User Goal**, **User Goal Checklist**, **Images**, **Assertions**, **Agent Context**, and **Knowledge**. Then click **Save**.
 
 To add an assertion, click **Add assertion** in the **Assertions** section and choose its kind. To add a checklist item, click **Add checklist item**. Changes apply to new simulations.
+
+To add a photo, click **Add photo** in the **Images** section and choose a JPEG, PNG, or WebP file of up to {scenarioPhotoMb} MB. Then describe what it shows. Every photo needs a description before you can save. **Save** is unavailable while a photo uploads. Click the **X** next to a photo to remove it.
 
 If the scenario has attributes and you edit the profile, click **Sync attributes** to update the attributes to match.
 
@@ -253,7 +271,7 @@ When you change the goal, the knowledge, or the profile, Arklex asks **Update th
 - **Save and regenerate**: rebuilds the checklist from the new goal, knowledge, and profile. If you changed the profile, it also sets the patience again. It replaces any checklist edits you made in the same save. If regenerating fails, nothing is saved.
 - **Save without regenerating**: saves your edits and leaves the checklist and patience as they are.
 
-Regenerating never changes assertions, agent context, or attributes.
+Regenerating never changes assertions, images, agent context, or attributes.
 
 The simulated user follows the checklist, not the goal text. So if you change the goal and save without regenerating, the simulated user behaves the same until you update the checklist yourself.
 
@@ -385,9 +403,9 @@ CSV files can't include assertions. Add them in the **Edit** step, or after the 
 
 ### Export scenarios
 
-Click **Download all** in a group to save its scenarios as a JSON file. The file has the group under `scenario_group` and the scenarios under `scenarios`, with every field, including `behavior.patience` and each scenario's version.
+Click **Download all** in a group to save its scenarios as a JSON file. The file has the group under `scenario_group` and the scenarios under `scenarios`, with every field, including `behavior.patience`, each scenario's version, and its photos under `images`.
 
-You can import the file into another group. The import creates new scenarios. It keeps the goal, profile, agent context, knowledge, checklist, and assertions, but not the patience, attributes, or version history.
+You can import the file into another group. The import creates new scenarios. It keeps the goal, profile, agent context, knowledge, checklist, and assertions, but not the patience, photos, attributes, or version history.
 
 ---
 
@@ -397,7 +415,7 @@ Upgrading Arklex doesn't add checklists or assertions to your existing scenarios
 
 ### Add checklists to older scenarios
 
-Scenarios created before the checklist existed don't have one, and they can't run until they do. Their conversations fail with an error that says the scenario has no mandatory checklist item. Their page doesn't show the **User Goal Checklist** or **Assertions** section, so you can't add them by editing.
+Scenarios created before the checklist existed don't have one, and they can't run until they do. Their conversations fail with an error that says the scenario has no mandatory checklist item. Their page doesn't show the **User Goal Checklist**, **Images**, or **Assertions** section, so you can't add them by editing.
 
 - **Self-hosted**: your operator runs the scenario migration during the upgrade. See **UPGRADES** in the release README. The migration writes a checklist and patience for each older scenario from its goal, profile, and knowledge, as a new version. It doesn't add assertions.
 - **Any deployment**: click **Download all** in the group, then import the file. In the **Edit** step, add a checklist to each scenario. The import creates new scenarios, and the originals stay in the group.
