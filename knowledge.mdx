@@ -5,7 +5,7 @@ description: "Manage the documents and websites that ground your scenarios."
 
 import { documentUploadMb, crawlLinksMax, crawlLinksDefault, folderDepth } from "/snippets/limits.mdx";
 
-The **Knowledge** page holds the documents and websites that ground your scenarios. When you build scenarios, Arklex searches your knowledge for relevant passages and copies them into each scenario. The assistant writes the scenario's checklist and assertions from them, so the conversations are realistic and specific. During an evaluation, the judge checks your agent's answers against them.
+The **Knowledge** page holds the documents and websites that ground your scenarios. When you build scenarios, Arklex Platform searches your knowledge for relevant passages and copies them into each scenario. The assistant writes the scenario's checklist and assertions from them, so the conversations are realistic and specific. During an evaluation, the judge checks your agent's answers against them.
 
 Knowledge doesn't change your agent's answers, and the simulated user doesn't read it. Grounding scenarios in the same material your agent relies on is a good way to test whether the agent stays faithful to it.
 
@@ -38,7 +38,7 @@ Only items with **Success** status can be used to build scenarios.
 On the **Websites** tab, you can add a whole domain or a single link.
 
 - **Add Domain**: discover the pages under a URL, then choose which ones to add.
-- **Add Link**: add a single web page.
+- **Add Link**: add a single web page or YouTube URL. Arklex keeps the text shown on the page. For a YouTube link, that is the text on the video's page, not a transcript of the video.
 
 To add pages from a domain:
 
@@ -60,13 +60,13 @@ The tab has two tables. **Domains** lists your domain discoveries. **Links** lis
 
 On the **Documents** tab, click **Upload Document**. Select one or more files, or drag them into the dialog. Optionally add **Tags** and choose a **Folder**, then confirm the upload.
 
-Supported formats: PDF, DOC, DOCX, TXT, MD, CSV, JSON, XLS, XLSX, PPTX, JPG, JPEG, and PNG. Each file can be up to {documentUploadMb} MB. Arklex reads the text in images and PowerPoint files with OCR, so text-based PDFs work better than scans.
+Supported formats: PDF, DOC, DOCX, TXT, MD, CSV, JSON, XLS, XLSX, PPTX, JPG, JPEG, and PNG. Each file can be up to {documentUploadMb} MB. Arklex reads the text in images and PowerPoint files with OCR. PDFs are read as text, without OCR, so a scanned PDF has no text to extract and ends in **Error**. Upload scanned pages as images instead, or run OCR on the PDF first.
 
 <Note>
   **Self-hosted:** your operator chooses the OCR provider, Mistral or Gemini. With Gemini, Arklex reads the text on PowerPoint slides but not the text inside pictures placed on them.
 </Note>
 
-The documents table shows each document's name, tags, status, and when it was added.
+The documents table has the columns **Document**, **Tags**, **Status**, and **Updated On**. **Updated On** shows the date the document was added.
 
 <Frame>
   ![The Documents tab with each document's tags and status](/images/knowledge-documents.png)
@@ -90,7 +90,7 @@ The folder panel next to the tabs shows **All items**, **Unfiled**, and your **F
 
 **Search**: the search box matches item names and document text.
 
-**Filter**: click **Filter** to narrow by status or tag.
+**Filter**: click **Filter** to narrow by status or tag. If you choose more than one tag, the list shows items that have any of them.
 
 **Tags**: add tags when you add knowledge, or later with **Edit tags** in an item's menu. Tags also filter the list of documents when you choose knowledge for scenarios.
 

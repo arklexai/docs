@@ -18,7 +18,7 @@ import {
 
 Tool call tracing records every tool your agent calls during a simulation: the tool name, its arguments, the result or error, and how long it took. You can then read the calls in transcripts, check them with assertions, and score them with the **Tool call behavior** metric.
 
-Arklex can't see inside your agent, so your agent sends its tool calls to Arklex as OpenTelemetry traces.
+Arklex Platform can't see inside your agent, so your agent sends its tool calls to Arklex as OpenTelemetry traces.
 
 ---
 
@@ -106,7 +106,7 @@ An evaluation of a simulation that just finished waits for its tool calls first.
 ## Limits
 
 - Each organization can send up to {traceRequestsPerMinute} requests and {traceMibPerMinute} MiB of traces per minute. Traces that don't belong to a simulation count against a separate limit of the same size. Over the limit, Arklex returns `429` with a `Retry-After` header.
-- Each request can be up to {traceRequestMib} MiB compressed and hold up to {spansPerTraceRequest} spans. Uncompressed, it can be up to {traceRequestMibUncompressed} MiB for protobuf and {traceRequestMibJson} MiB for JSON.
+- Each request body can be up to {traceRequestMib} MiB as sent, whether or not it is gzip-compressed, and hold up to {spansPerTraceRequest} spans. A gzip body can expand to at most {traceRequestMibUncompressed} MiB for protobuf and {traceRequestMibJson} MiB for JSON. Over either limit, Arklex returns `413`.
 - Each turn keeps up to {spansPerTurn} spans and {traceMibPerTurn} MiB of trace data. Spans past that are dropped, and the transcript says some were dropped.
 - A tool call's arguments and result are cut at {toolCallFieldKib} KiB each, and its error at {toolCallErrorKib} KiB.
 

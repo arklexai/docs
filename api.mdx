@@ -15,6 +15,8 @@ The Arklex Platform API runs the same simulation and evaluation engine as the ap
 
 This page covers how the API works. The full endpoint reference lives in the app: click **API Reference** in the sidebar to browse every endpoint, see request and response examples, and send test requests.
 
+To generate a client, download the OpenAPI document from `https://<your-arklex-host>/api/v1/openapi.yaml`. It doesn't need an API key.
+
 ---
 
 ## Create an API key
@@ -90,6 +92,8 @@ curl -X POST "https://<your-arklex-host>/api/v1/simulations" \
 ```
 
 The response is the new simulation, with its `id` and `status`. Poll `GET /api/v1/simulations/{id}` until the run finishes.
+
+If you leave out a `simulation_config` field, the API uses `max_turns` 5, `num_conversations_per_scenario` 5, and `max_concurrency` 10. The app defaults to 1 conversation per scenario, so set `num_conversations_per_scenario` to match the runs you make in the app.
 
 ### Statuses
 

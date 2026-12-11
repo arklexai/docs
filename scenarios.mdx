@@ -22,7 +22,7 @@ import {
   photoDescriptionChars,
 } from "/snippets/limits.mdx";
 
-A scenario describes one kind of conversation to test: who the simulated user is, what they want, when they're done, and what your agent must do for the conversation to pass. A [simulation](/simulations) runs scenarios against your agent, and an [evaluation](/evaluations) grades the conversations.
+In Arklex Platform, a scenario describes one kind of conversation to test: who the simulated user is, what they want, when they're done, and what your agent must do for the conversation to pass. A [simulation](/simulations) runs scenarios against your agent, and an [evaluation](/evaluations) grades the conversations.
 
 <Note>
   New here? The [Quickstart](/quickstart) walks you through building your first scenarios end to end. This page is the full reference.
@@ -217,6 +217,15 @@ Choose **Build with Assistant**. The assistant asks you a few questions about yo
 
 **Choose a model**: the session header shows the model the assistant uses. You can change it before you send your first message. After that, click **Start over** to switch. Scenarios you already saved are kept.
 
+**When a run writes fewer scenarios**: if you ground scenarios in knowledge, Arklex leaves out a scenario whose goal finds no supporting knowledge, rather than writing it without grounding. So a run can write fewer scenarios than the plan asks for. The group page then shows **Latest run: N of M scenarios generated** with the reasons, such as:
+
+- Selected documents that couldn't be searched because they're missing from the knowledge index. Reprocess them on the [Knowledge](/knowledge) page and generate again.
+- Goals that found nothing in your knowledge base, each with the reason. Add documents that cover them and generate again.
+- Tags that matched more documents than can be searched at once. Narrow the tags.
+- Scenarios that had supporting knowledge but couldn't be written, or couldn't be compiled into a checklist. Generate again, or edit the scenario to add a checklist.
+
+If you attach a source after drafts were written, and some of them found no supporting knowledge, the **Scenarios** tab shows **N scenarios found no supporting knowledge**. Click **Re-ground them** to search again for those drafts.
+
 **Leave and come back**: the assistant saves your session as you go, and generation keeps running if you leave the page. To return, click **History** in the session header, or open the group's **Drafts** tab and click the session. Only you can see your unsaved sessions.
 
 ### Build from conversation history
@@ -263,6 +272,8 @@ To add an assertion, click **Add assertion** in the **Assertions** section and c
 To add a photo, click **Add photo** in the **Images** section and choose a JPEG, PNG, or WebP file of up to {scenarioPhotoMb} MB. Then describe what it shows. Every photo needs a description before you can save. **Save** is unavailable while a photo uploads. Click the **X** next to a photo to remove it.
 
 If the scenario has attributes and you edit the profile, click **Sync attributes** to update the attributes to match.
+
+A scenario the assistant wrote for a customer segment shows that segment under **Customer segment**, below the profile. It records which segment the persona came from, and you can't edit it.
 
 ### Save and regenerate
 

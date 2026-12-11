@@ -78,8 +78,8 @@ The body depends on the API type.
 
 **Chat Completions** has two sections:
 
-- **Parameters**: key and value pairs sent with every request, for example `model`, `temperature`, or `max_tokens`. Each has a type: `str`, `int`, `float`, `bool`, or `json`.
-- **Messages**: the opening messages, including a system prompt. You can't delete a row while its role is `system`. Add `user` or `assistant` rows to prime the conversation before the simulation begins.
+- **Parameters**: key and value pairs sent with every request, for example `model`, `temperature`, or `max_tokens`. Each has a type: `str`, `int`, `float`, `bool`, or `json`. Keys are sent in snake_case, so `maxTokens` is sent as `max_tokens`.
+- **Messages**: the opening messages, including a system prompt. You can't delete a row while its role is `system`. Add `user` or `assistant` rows to prime the conversation before the simulation begins. Rows with no content aren't sent.
 
 On every turn, Arklex sends your messages followed by the full conversation so far. It reads the agent's reply from the response in OpenAI format (`choices[0].message.content`), Anthropic format, or Gemini format.
 

@@ -40,6 +40,7 @@ import {
   metricDescriptionChars,
   judgeMcpCallsPerTurn,
   judgeMcpCallsPerConversation,
+  judgeMcpSecondsPerConversation,
   mcpTestTimeoutSeconds,
   mcpToolCallTimeoutSeconds,
   mcpToolsPerServer,
@@ -122,6 +123,7 @@ See [Knowledge](/knowledge).
 | Custom metric name | {metricNameChars} characters |
 | Custom metric description | {metricDescriptionChars} characters |
 | MCP tool calls per metric | Turn scope: {judgeMcpCallsPerTurn} per turn and {judgeMcpCallsPerConversation} per conversation. Conversation scope: {judgeMcpCallsPerTurn} in total. |
+| MCP evidence gathering per conversation | {judgeMcpSecondsPerConversation} seconds for turn-scope metrics, shared by all metrics |
 | MCP connection test timeout | {mcpTestTimeoutSeconds} seconds |
 | MCP tool call timeout | {mcpToolCallTimeoutSeconds} seconds |
 | Tools listed per MCP server | {mcpToolsPerServer} |
@@ -152,7 +154,7 @@ See [Annotations](/annotations) and [Settings](/settings).
 | Idempotency key lifetime | {idempotencyKeyHours} hours after the first attempt completes |
 | Trace requests per organization | {traceRequestsPerMinute} per minute |
 | Trace data per organization | {traceMibPerMinute} MiB per minute |
-| Trace request size | {traceRequestMib} MiB compressed. Uncompressed, {traceRequestMibUncompressed} MiB for protobuf and {traceRequestMibJson} MiB for JSON. |
+| Trace request size | {traceRequestMib} MiB as sent, compressed or not. A gzip body can expand to {traceRequestMibUncompressed} MiB for protobuf and {traceRequestMibJson} MiB for JSON. |
 | Spans per trace request | {spansPerTraceRequest} |
 | Trace data kept per turn | {spansPerTurn} spans and {traceMibPerTurn} MiB |
 | Tool call arguments, result, and error | {toolCallFieldKib} KiB, {toolCallFieldKib} KiB, and {toolCallErrorKib} KiB. Longer values are cut. |
