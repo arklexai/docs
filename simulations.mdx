@@ -74,7 +74,7 @@ Click **New Simulation** to open the creation sheet.
 </ParamField>
 
 <ParamField path="Max turns per conversation" type="integer">
-  The maximum number of exchanges before a conversation ends (default **{maxTurnsDefault}**, max **{maxTurnsMax}**). Set this to match the typical length of a conversation with your agent.
+  The maximum number of exchanges before a conversation ends (default **{maxTurnsDefault}**, max **{maxTurnsMax}**). Most simulated users leave sooner, once they have what they need. Raise it for scenarios where the user wants several things or sends photos.
 </ParamField>
 
 <ParamField path="Max concurrent conversations" type="integer">
@@ -86,7 +86,7 @@ Click **New Simulation** to open the creation sheet.
 </ParamField>
 
 <ParamField path="Provider and Model" type="string">
-  The LLM that plays the simulated user and judges its checklist. Choose a **Model**. If your deployment offers more than one provider, choose the **Provider** first. A default is selected for you.
+  The LLM that plays the simulated user and decides when it leaves. Choose a **Model**. If your deployment offers more than one provider, choose the **Provider** first. A default is selected for you.
 </ParamField>
 
 <Frame>
@@ -99,7 +99,7 @@ Click **Run Simulation**. The sheet closes and the new simulation appears at the
 
 ### How a conversation ends
 
-A conversation can end before it reaches the max turns: when every Required checklist item is met, when the agent refuses or hands off, or when the simulated user runs out of patience. See [How a conversation ends](/scenarios#how-a-conversation-ends).
+A conversation can end before it reaches the max turns: when the simulated user gets what they needed, when they give up, or when the agent declines or hands off and they wouldn't push further. See [How a conversation ends](/scenarios#how-a-conversation-ends).
 
 ---
 
@@ -118,23 +118,32 @@ The conversations table lists one row per conversation:
 | **Scenario Name** | The scenario that generated this conversation. |
 | **Goal** | The scenario's goal. |
 | **Turns** | The number of exchanges in the conversation. |
-| **Status** | **Done**, **Running**, **Pending** (waiting for a free slot), **Failed**, or **Cancelled**. Hover over **Failed** to see the error. |
-| **Tool calls** | Whether tool calls were captured. Blank when the simulation didn't capture tool calls. |
+| **Status** | **Completed**, **Running**, **Pending** (waiting for a free slot), **Failed**, or **Cancelled**. Hover over **Failed** to see the error. |
+| **Tool calls** | Whether tool calls were captured. Shown only when the simulation captured tool calls. |
 
-Click any row to open the transcript. In the transcript view:
+### Read a transcript
 
-- Use the left and right arrows to move between conversations.
-- Expand **Scenario** to see the goal, profile, checklist, and knowledge behind the conversation.
-- Click **N tool calls** under an agent message to see each tool call's arguments, result, and duration.
-- Photos the simulated user sent and images your agent returned show under the message. Click an image to open it full size in a new tab. See [Images](/scenarios#images) and [Keep the images your agent returns](/agents#keep-the-images-your-agent-returns).
-- For an agent that replies with a UI, an on-screen action the simulated user took shows as a line such as `[Action: compareProducts]` under its message. See [Agents that reply with a UI](/agents#agents-that-reply-with-a-ui).
-- Use **Download** to save the transcript as TXT or JSON. Downloads keep each photo's `[Image: ...]` line but not the images.
+Click any row to open the transcript. The header shows the scenario name and the conversation's number, with arrows to move to the previous or next conversation.
 
-A failed conversation shows a banner with the error. It keeps every turn completed before the failure.
+- **Scenario** shows or hides a side panel with the scenario's goal, profile, and knowledge.
+- **Raw text** shows every message exactly as the simulated user and the judges read it, without cards or tables.
+- **Download** saves the transcript as TXT or JSON. The JSON file also records why the conversation ended, and why the simulated user stayed or left after each reply. Downloads keep each photo's `[Image: ...]` line but not the images.
 
 <Frame>
-  ![Conversation transcript with navigation arrows](/images/simulation-convo-view.png)
+  ![A conversation transcript with the Scenario panel open](/images/simulation-convo-view.png)
 </Frame>
+
+Click **N tool calls** under an agent message to see each tool call's arguments, result, and duration.
+
+If your agent replies with a UI, its replies show as cards, tables, and links. An on-screen action the simulated user took shows as **Took action** with the action's name and data. See [Agents that reply with a UI](/agents#agents-that-reply-with-a-ui).
+
+<Frame>
+  ![A transcript where the agent replies with product cards and the simulated user takes the compareProducts action](/images/simulation-ui-transcript.png)
+</Frame>
+
+Photos the simulated user sent and images your agent returned show in the conversation. Click an image to open it full size in a new tab. See [Images](/scenarios#images) and [Keep the images your agent returns](/agents#keep-the-images-your-agent-returns).
+
+A failed conversation shows a banner with the error. It keeps every turn completed before the failure.
 
 ---
 
@@ -162,7 +171,11 @@ Open the menu on any simulation row for these actions:
   </Accordion>
 
   <Accordion title='What does a "Failed" conversation mean?'>
-    Arklex couldn't complete the conversation. For example, the agent endpoint returned an error, timed out, or sent a response Arklex couldn't read. A conversation also fails when its scenario has photos and the agent has no **Image Request Template**. See [Receive scenario photos](/agents#receive-scenario-photos). The transcript keeps the turns completed before the error. Evaluations list failed conversations as errors and don't score them.
+    Arklex couldn't complete the conversation. For example, the agent endpoint returned an error, timed out, or sent a response Arklex couldn't read. The transcript keeps the turns completed before the error. Evaluations list failed conversations as errors and don't score them.
+  </Accordion>
+
+  <Accordion title="Why did my simulation not start because of photos?">
+    Some of the scenarios have photos, and the agent can't receive them. The error names those scenarios. Add an **Image Request Template** to the agent, or leave the scenarios out. See [Receive scenario photos](/agents#receive-scenario-photos).
   </Accordion>
 
   <Accordion title="Can I run multiple simulations against the same agent at once?">

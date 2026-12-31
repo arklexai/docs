@@ -19,7 +19,7 @@ On your first sign-in, Arklex asks you to complete your profile and shows a shor
 
 ## Step 1: Connect an agent
 
-Go to **Agents** in the left sidebar and click **Connect Agent**. Enter an **Agent Name**, for example `Banking Assistant`. Choose the **API Type**, paste the **Endpoint URL**, and add any auth headers your endpoint needs. If your endpoint expects a request body, set it up as described in [Configure the request body](/agents#configure-the-request-body).
+Go to **Agents** in the left sidebar and click **Connect Agent**. Enter an **Agent Name**, for example `Banking Assistant`. Choose the **API Type**, paste the **Endpoint URL**, and add any auth headers your endpoint needs. If your endpoint expects a request body, set it up as described in [Configure the request and reply](/agents#configure-the-request-and-reply).
 
 Click **Test Connection** to check that the endpoint responds, then click **Connect Agent** to save.
 
@@ -52,7 +52,7 @@ A scenario describes one kind of conversation to test: who the simulated user is
     Confirm the goals to test and how many scenarios to write for each, then click **Send answers**. Next, choose the knowledge to use (select **My whole knowledge base** for this example). Then describe your customers, or choose **None**.
   </Step>
   <Step title="Generate and save">
-    Click **Generate N** to write the scenarios. Each draft comes with a user goal checklist and assertions. Review the drafts on the **Scenarios** tab, edit any assertion that doesn't match what your agent should do, then click **Save N selected**.
+    Click **Generate N** to write the scenarios. Each draft comes with a goal, a user profile, and assertions. Review the drafts on the **Scenarios** tab, edit any assertion that doesn't match what your agent should do, then click **Save N selected**.
   </Step>
 </Steps>
 
@@ -84,7 +84,7 @@ A simulation runs your scenarios against the connected agent and records full co
 
 The new simulation appears at the top of the list. Click it to open the detail page. Each row in the conversations table is one simulated conversation. Click any row to read the full transcript.
 
-**You'll know it worked when** the simulation status reaches **Completed** and its conversations show **Done**.
+**You'll know it worked when** the simulation status reaches **Completed** and its conversations show **Completed**.
 
 <video controls muted playsInline preload="metadata" title="Running a simulation and opening a transcript" src="/videos/run-simulation.mp4" style={{ width: "100%", aspectRatio: "1.6", borderRadius: "8px" }} />
 

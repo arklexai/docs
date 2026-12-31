@@ -37,7 +37,7 @@ Arklex Platform can't see inside your agent, so your agent sends its tool calls 
 
 <Steps>
   <Step title="Find the endpoint">
-    Open your agent's detail page and go to the **Configuration** tab. Copy the **OTLP/HTTP traces endpoint** from the **Tool call tracing** card.
+    Open your agent's detail page and go to the **Configuration** tab. Copy the **OTLP/HTTP traces endpoint** from the **Tool call tracing** row, under **Optional features**.
   </Step>
   <Step title="Export traces to Arklex">
     Configure your agent's OpenTelemetry exporter, or your OpenTelemetry Collector, to send traces to that endpoint. Authenticate with your API key in the `Authorization: Bearer ark_...` header.

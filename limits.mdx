@@ -15,8 +15,6 @@ import {
   knowledgePerScenario,
   knowledgeNameChars,
   knowledgeContentChars,
-  checklistItems,
-  checklistItemChars,
   assertionsPerScenario,
   scenarioPhotos,
   scenarioPhotoMb,
@@ -46,6 +44,7 @@ import {
   judgeMcpCallsPerTurn,
   judgeMcpCallsPerConversation,
   judgeMcpSecondsPerConversation,
+  judgeImagesPerConversation,
   mcpTestTimeoutSeconds,
   mcpToolCallTimeoutSeconds,
   mcpToolsPerServer,
@@ -85,7 +84,6 @@ This page collects the limits that apply across Arklex Platform. Each section li
 | User profile | {userProfileChars} characters |
 | Agent context | {agentContextChars} characters when you import or write scenarios, {agentContextEditChars} when you edit one or use the API |
 | Knowledge passages per scenario | {knowledgePerScenario}, each with a name up to {knowledgeNameChars} characters and content up to {knowledgeContentChars} |
-| User goal checklist items | 1 to {checklistItems}, at least one Required. Each description up to {checklistItemChars} characters. |
 | Assertions per scenario | {assertionsPerScenario}, including at most one **Tool calls** assertion |
 | Photos per scenario | {scenarioPhotos}, each a JPEG, PNG, or WebP file up to {scenarioPhotoMb} MB, with a description up to {photoDescriptionChars} characters |
 | Personas in the persona library | {personasPerOrg} per organization, each with a name up to {personaNameChars} characters, a description up to {personaDescriptionChars} characters, and up to {personaTags} tags of {personaTagChars} characters. One import holds up to {personasPerOrg}. |
@@ -130,6 +128,7 @@ See [Knowledge](/knowledge).
 | Custom metric description | {metricDescriptionChars} characters |
 | MCP tool calls per metric | Turn scope: {judgeMcpCallsPerTurn} per turn and {judgeMcpCallsPerConversation} per conversation. Conversation scope: {judgeMcpCallsPerTurn} in total. |
 | MCP evidence gathering per conversation | {judgeMcpSecondsPerConversation} seconds for turn-scope metrics, shared by all metrics |
+| Images a custom metric's judge can see | {judgeImagesPerConversation} per conversation |
 | MCP connection test timeout | {mcpTestTimeoutSeconds} seconds |
 | MCP tool call timeout | {mcpToolCallTimeoutSeconds} seconds |
 | Tools listed per MCP server | {mcpToolsPerServer} |

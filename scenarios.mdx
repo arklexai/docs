@@ -1,6 +1,6 @@
 ---
 title: "Scenarios"
-description: "Define who the simulated user is, what they want, when the conversation ends, and the assertions that decide whether it passes."
+description: "Define who the simulated user is, what they want, and the assertions that decide whether the conversation passes."
 ---
 
 import {
@@ -14,8 +14,6 @@ import {
   knowledgePerScenario,
   knowledgeNameChars,
   knowledgeContentChars,
-  checklistItems,
-  checklistItemChars,
   assertionsPerScenario,
   scenarioPhotos,
   scenarioPhotoMb,
@@ -26,7 +24,7 @@ import {
   personaTags,
 } from "/snippets/limits.mdx";
 
-In Arklex Platform, a scenario describes one kind of conversation to test: who the simulated user is, what they want, when they're done, and what your agent must do for the conversation to pass. A [simulation](/simulations) runs scenarios against your agent, and an [evaluation](/evaluations) grades the conversations.
+In Arklex Platform, a scenario describes one kind of conversation to test: who the simulated user is, what they want, and what your agent must do for the conversation to pass. A [simulation](/simulations) runs scenarios against your agent, and an [evaluation](/evaluations) grades the conversations.
 
 <Note>
   New here? The [Quickstart](/quickstart) walks you through building your first scenarios end to end. This page is the full reference.
@@ -40,45 +38,32 @@ This page uses one example throughout: a customer of a retail bank who lost thei
 
 | Part | What it does | In the example |
 | --- | --- | --- |
-| **User goal** | What the simulated user is trying to accomplish. | You lost your debit card ending 4821 and want it blocked and replaced. |
-| **User goal checklist** | The goal broken into items. The conversation ends when every Required item is met. | Card blocked (Required), replacement ordered (Required), delivery time (Optional). |
+| **User goal** | What the simulated user wants, with the facts they need to ask for it. | You lost your debit card ending 4821. You want it blocked and replaced, and you'd like to know when the new card arrives. |
 | **Assertions** | What the agent must do for the conversation to pass. | Verifies identity before blocking the card. Calls `block_card`, never `close_account`. |
-| **User profile** | Who the simulated user is. It sets their voice and their patience. | Jordan Lee, a nurse finishing a night shift, who wants this sorted fast. |
+| **User profile** | Who the simulated user is. It sets how they talk and how long they stay. | Jordan Lee, a nurse finishing a night shift, who wants this sorted fast. |
 | **Agent context** | What your agent is and does. | A support assistant for a retail bank. |
 | **Knowledge** | The facts the agent's answers are checked against. | Lost cards are blocked right away. Replacements arrive in 5 business days. |
 | **Images** | Optional photos the simulated user can send the agent. | Not used. See [Images](#images). |
 
-During a simulation, the simulated user works through the checklist in the voice of its profile. After each agent reply, a judge checks which checklist items are met, and the conversation ends when every Required item is. The evaluation then grades the conversation with its assertions.
+During a simulation, the simulated user pursues the goal in the voice of its profile. After each agent reply, Arklex decides whether this person would keep talking or leave. The evaluation then grades the conversation with its assertions.
 
 ### User goal
 
-The goal says what the user wants, in their own words. For example: "You lost your debit card ending 4821 yesterday. You want it blocked and a replacement sent."
+The goal says what the user wants, in plain words, written to them as "You...". For example: "You lost your debit card ending 4821 yesterday. You want it blocked and a replacement sent, and you'd like to know when the new card arrives."
 
-The simulated user doesn't read the goal itself. The checklist breaks the goal into items, and the simulated user works through those. The goal is used to write the checklist and assertions, and the **User Goal Completion** metric scores conversations against it. So when you change a goal, update the checklist too. See [Save and regenerate](#save-and-regenerate).
+The simulated user reads the goal and asks for one thing at a time, in its own words. It holds back details until they matter, as a person would. When you write a goal:
 
-### User goal checklist
+- **Include the facts the user knows**, such as an order number, a budget, or what already happened.
+- **Include everything they want.** The simulated user asks for the next thing once it's done with the current one.
+- **Put who they are in the profile.** Their name, background, and manner belong there, not in the goal.
 
-The checklist splits the goal into up to {checklistItems} items. Each item has:
-
-- **Description**: what the user wants, for example "You want the card ending 4821 blocked." The simulated user sees the descriptions of the items that aren't met yet.
-- **Satisfied when**: what must happen for the item to be met. Only the judge sees it, so the simulated user can't steer toward it. If you leave it blank, the description is used.
-- **Required** or **Optional**: the conversation ends when every Required item is met. The simulated user also pursues Optional items, but they don't keep the conversation going. Every scenario needs at least one Required item.
-
-The example checklist:
-
-| Description | Satisfied when | |
-| --- | --- | --- |
-| You want the card ending 4821 blocked. | The agent confirms the card ending 4821 is blocked. | Required |
-| You want a replacement card. | The agent confirms a replacement is ordered to the address on file. | Required |
-| You want to know when the replacement arrives. | The agent gives a delivery time. | Optional |
-
-After each agent reply, the judge marks each open item as not met, partly met, or met. It checks whether the agent addressed the item, not whether the answer was correct. Checking correctness is the job of assertions.
+The **User Goal Completion** metric scores conversations against the goal.
 
 ### Assertions
 
 Assertions are the checks that decide whether a conversation passes. A conversation passes only if every assertion passes.
 
-A completed checklist means the user got a response to everything they wanted. It doesn't mean the agent behaved correctly. In the example, an agent could block the card without verifying who it's talking to. The checklist completes, but the assertion "Verifies the customer's identity before blocking the card" fails, so the conversation fails. It also works the other way. If Jordan asked to send the replacement to a new address, and policy allows only the address on file, an agent that correctly refuses passes, even though Jordan never got what they asked for.
+Whether the user got what they wanted is a separate question. In the example, an agent could block the card without verifying who it's talking to. Jordan leaves satisfied, but the assertion "Verifies the customer's identity before blocking the card" fails, so the conversation fails. It also works the other way. If Jordan asked to send the replacement to a new address, and policy allows only the address on file, an agent that correctly refuses passes, even though Jordan never got what they asked for.
 
 There are three kinds of assertion:
 
@@ -91,43 +76,39 @@ There are three kinds of assertion:
 **Tool calls** assertions need tool call capture. Turn on **Capture tool calls** when you start the simulation. See [Tool call tracing](/tool-tracing).
 
 <Frame>
-  ![A scenario with a Tool calls assertion](/images/scenario-assertions.png)
+  ![A scenario page with a Tool calls assertion and an LLM judge assertion](/images/scenario-assertions.png)
 </Frame>
 
 Each assertion's result is **Pass**, **Fail**, or **Inconclusive**. Inconclusive means it couldn't be judged, for example because the conversation never reached the point it checks, or tool call data was missing. A conversation fails if any assertion fails. It's inconclusive if nothing failed but something was inconclusive. A scenario with no assertions gets **No assertions** instead of a result. See [Overview: results](/evaluations#overview-results).
 
 A scenario can have up to {assertionsPerScenario} assertions, including at most one **Tool calls** assertion. Use assertions for must-have behaviors, and [metrics](/metrics) for quality you want to track over time. Metrics add scores but don't change whether a conversation passes.
 
-### User profile and patience
+### User profile
 
-The profile is who the simulated user is: their background, tone, and situation, written to them as "You are...". It's the only description of itself the simulated user gets, along with the open checklist items. The simulated user doesn't invent details beyond those. If the agent asks for something they don't have, they say so. So put the details your agent will ask for, such as the last digits of a card or a date of birth, in the profile or the checklist.
-
-The profile also sets the simulated user's **patience**, a number from 2 to 5. When the assistant writes a scenario, it reads the patience from the profile: 2 for an impatient or busy user, 3 by default. Patience changes on each agent reply:
-
-- A reply that moves a checklist item forward restores one point, up to the starting value.
-- A reply that asks the user for information costs nothing.
-- Any other reply costs one point. A reply that contradicts something the agent said earlier costs one more.
+The profile is who the simulated user is: their name, background, tone, and situation, written to them as "You are...". The profile and the goal are all the simulated user knows about itself, and it doesn't invent details beyond them. If the agent asks for something they don't have, they say so. So put the details your agent will ask for, such as the last digits of a card or a date of birth, in the profile or the goal.
 
 The simulated user types the way the profile says this person types: message length, capitalization, punctuation, typos, and language. If the profile doesn't say, it keeps messages short, often a few words. Arklex doesn't polish or lengthen its messages. Profiles the assistant writes start with the person's situation, describe how they type, and end with two or three sample messages.
 
-When patience reaches 0, the simulated user gives up. Patience isn't shown in the app. It appears as `behavior.patience` when you export scenarios. Scenarios you import or write yourself start with a patience of 3.
+The profile also decides how long the simulated user stays. Someone in a hurry leaves sooner. Someone who asks follow-ups, or checks that they understood, stays longer. To get longer conversations, say so in the profile, for example "You ask a follow-up question whenever a step isn't clear."
 
 ### How a conversation ends
 
-A conversation ends at the first of these:
+After each agent reply, an LLM reads the profile, the goal, and the conversation so far, and decides whether this person would send another message. The conversation ends at the first of these:
 
-1. Every Required checklist item is met.
-2. The agent refuses, says it can't help, or hands off to a human.
-3. The simulated user runs out of patience.
+1. **They got what they needed.** They have an answer, a link, or options they can act on. A reply that only promises help isn't enough.
+2. **They gave up.** The agent keeps missing what they want.
+3. **The agent couldn't take them further.** It declined, said it can't help, or handed off to a human, and this person wouldn't push.
 4. The conversation reaches the simulation's **Max turns per conversation**.
 
-How a conversation ended doesn't decide whether it passes. A conversation that ends because the agent refused can pass, if refusing was right. The conversation's JSON download records why it ended.
+Most simulated users leave as soon as they have enough, usually after one or two replies. A user who wants several things needs more turns, so raise **Max turns per conversation** for those scenarios.
+
+How a conversation ended doesn't decide whether it passes. A user can leave satisfied with a wrong answer, and a conversation that ends because the agent declined can pass, if declining was right. Use assertions to check that. The conversation's JSON download records why it ended, and why the simulated user stayed or left after each reply.
 
 ### Agent context and knowledge
 
 **Agent context** says what your agent is and does, for example "A support assistant for a retail bank. It can block cards and order replacements." The simulated user doesn't see it. The judge uses it, with the knowledge, to grade **LLM judge** assertions.
 
-**Knowledge** is up to {knowledgePerScenario} passages that hold the facts for the scenario. The simulated user doesn't see them either. The assistant uses them to write the checklist and assertions, and judges check the agent's answers against them. The passages are copied into the scenario when you create it, so later changes to your knowledge base don't change saved scenarios. See [Knowledge](/knowledge).
+**Knowledge** is up to {knowledgePerScenario} passages that hold the facts for the scenario. The simulated user doesn't see them either. The assistant uses them to write the scenario and its assertions, and judges check the agent's answers against them. The passages are copied into the scenario when you create it, so later changes to your knowledge base don't change saved scenarios. See [Knowledge](/knowledge).
 
 <Tip>
   Ground scenarios in the same documents your agent uses. The judge can then check that the agent's answers stay faithful to them.
@@ -137,11 +118,11 @@ How a conversation ended doesn't decide whether it passes. A conversation that e
 
 A scenario can include up to {scenarioPhotos} photos for the simulated user to send, such as a picture of a damaged card or a leaking pipe. Use them to test an agent that takes photos from its users.
 
-Each photo has a description of up to {photoDescriptionChars} characters. The simulated user knows a photo only by its description, and decides when to send it: when the photo is what it's asking about, or when the agent asks to see it. The agent receives the photo itself and never sees the description. Judges and evaluations read the description too, so say plainly what the photo shows.
+Each photo has a description of up to {photoDescriptionChars} characters. The simulated user knows a photo only by its description, and decides when to send it: when the photo is what it's asking about, or when the agent asks to see it. The agent receives the photo itself and never sees the description. Judges read the description too, so say plainly what the photo shows. A custom metric can also show the judge the photo itself. See [Let the judge see images](/metrics#let-the-judge-see-images).
 
-Only a Custom HTTP agent with an **Image Request Template** can receive photos. If you run a scenario with photos against any other agent, its conversations fail with an error. See [Receive scenario photos](/agents#receive-scenario-photos).
+Only a Custom HTTP agent with an **Image Request Template** can receive photos. Arklex won't start a simulation that runs scenarios with photos against any other agent. The error names the scenarios, so you can leave them out or set up the agent. See [Receive scenario photos](/agents#receive-scenario-photos).
 
-In the transcript, the turn that sent a photo has the line `[Image: img_1]` followed by the description, and the photo shows under the message. Each photo is sent at most once per conversation.
+In a simulation's transcript, the photo shows in the message with its description below it. Each photo is sent at most once per conversation, and a turn sends one photo at most. A scenario with {scenarioPhotos} photos can take about five turns, so raise **Max turns per conversation** if you need room for more.
 
 ---
 
@@ -217,7 +198,7 @@ Open a group and click **Add Scenarios**. Choose one of four options:
 
 | Option | Best when | What Arklex writes for you |
 | --- | --- | --- |
-| **Build with Assistant** | You want to describe what to test and review drafts. | Every field, including the checklist, patience, and **LLM judge** assertions. |
+| **Build with Assistant** | You want to describe what to test and review drafts. | Every field, including **LLM judge** assertions. |
 | **From Conversation History** | You have real conversation logs to base scenarios on. | The same as **Build with Assistant**. |
 | **Import a File** | You already have scenarios in a JSON or CSV file. | Nothing. The file supplies every field. |
 | **Write Manually** | You want to write a few specific scenarios yourself. | Nothing. You fill in every field. |
@@ -270,7 +251,7 @@ Choose **Build with Assistant**. The assistant asks you a few questions about yo
 
 **Use the persona library**: click **Add from library** in **Personas** to add a saved persona. A library persona shows a **Library vN** badge, and each scenario drawn from it records that version. If you change its name or description in the session, it's no longer linked. To reuse a persona in other sessions, such as one the assistant suggested or found in your past conversations, click **Save to library** next to it. If you edited the plan, save it first.
 
-**Review drafts**: each draft card shows the goal, the user profile, the persona it was drawn from, the checklist, the assertions, and the knowledge. Use the icons on a card to edit, regenerate, or discard it. The assistant also flags problems on a card, for example a duplicate, a contradiction with your knowledge, a profile that contradicts its persona, or a goal that gives away the outcome. You can also ask in the chat for changes, for example "make the second customer less patient".
+**Review drafts**: each draft card shows the goal, the user profile, the persona it was drawn from, the assertions, and the knowledge. Use the icons on a card to edit, regenerate, or discard it. The assistant also flags problems on a card, for example a duplicate, a contradiction with your knowledge, a profile that contradicts its persona, or a goal that gives away the outcome. You can also ask in the chat for changes, for example "make the second customer less patient".
 
 **Choose a model**: the session header shows the model the assistant uses. You can change it before you send your first message. After that, click **Start over** to switch. Scenarios you already saved are kept.
 
@@ -279,7 +260,7 @@ Choose **Build with Assistant**. The assistant asks you a few questions about yo
 - Selected documents that couldn't be searched because they're missing from the knowledge index. Reprocess them on the [Knowledge](/knowledge) page and generate again.
 - Goals that found nothing in your knowledge base, each with the reason. Add documents that cover them and generate again.
 - Tags that matched more documents than can be searched at once. Narrow the tags.
-- Scenarios that had supporting knowledge but couldn't be written, or couldn't be compiled into a checklist. Generate again, or edit the scenario to add a checklist.
+- Scenarios that had supporting knowledge but couldn't be written. Generate again.
 
 If you attach a source after drafts were written, and some of them found no supporting knowledge, the **Scenarios** tab shows **N scenarios found no supporting knowledge**. Click **Re-ground them** to search again for those drafts.
 
@@ -312,36 +293,27 @@ Reading a large file takes a few minutes. It keeps going if you leave the page.
 2. **Edit**: fill in or fix each scenario. Click **Add scenario** for another one.
 3. **Review**: check the summary and click **Import N Scenarios**, or **Save N Scenarios** if you wrote them manually. Scenarios with errors are skipped.
 
-Each scenario needs a **User Goal**, a **Checklist** with at least one Required item, a **User Profile**, and an **Agent Context**. **Scenario Name**, **Assertions**, and knowledge are optional. Nothing is generated for you, so write the checklist and assertions yourself. To add photos, save the scenarios, then [edit](#edit-a-scenario) them.
+Each scenario needs a **User Goal**, a **User Profile**, and an **Agent Context**. **Scenario Name**, **Assertions**, and knowledge are optional. Nothing is generated for you, so write the assertions yourself. To add new photos, save the scenarios, then [edit](#edit-a-scenario) them. Photos in an exported file are kept. See [Scenario fields](#scenario-fields).
+
+If some scenarios can't be saved, Arklex saves the rest and shows the first reason.
 
 <Frame>
-  ![The Edit step of Write Manually, with the lost card scenario's goal and checklist](/images/import-edit-step.png)
+  ![The Edit step, with the lost card scenario's goal and assertions](/images/import-edit-step.png)
 </Frame>
 
 ---
 
 ## Edit a scenario
 
-Open the scenario and click **Edit**. You can change the **User Profile**, **User Goal**, **User Goal Checklist**, **Images**, **Assertions**, **Agent Context**, and **Knowledge**. Then click **Save**.
+Open the scenario and click **Edit**. You can change the **User Profile**, **User Goal**, **Images**, **Assertions**, **Agent Context**, and **Knowledge**. Then click **Save**. Saving changes only what you edited, so if you change the goal, check that the assertions still fit it.
 
-To add an assertion, click **Add assertion** in the **Assertions** section and choose its kind. To add a checklist item, click **Add checklist item**. Changes apply to new simulations.
+To add an assertion, click **Add assertion** in the **Assertions** section and choose its kind. Changes apply to new simulations.
 
 To add a photo, click **Add photo** in the **Images** section and choose a JPEG, PNG, or WebP file of up to {scenarioPhotoMb} MB. Then describe what it shows. Every photo needs a description before you can save. **Save** is unavailable while a photo uploads. Click the **X** next to a photo to remove it.
 
 If the scenario has attributes and you edit the profile, click **Sync attributes** to update the attributes to match.
 
 A scenario the assistant wrote from a persona shows it under **Persona**, below the profile, with the persona's description. If the persona came from the library, a **Library vN** badge shows the version the scenario was drawn from. You can't edit this field.
-
-### Save and regenerate
-
-When you change the goal, the knowledge, or the profile, Arklex asks **Update the generated fields too?**
-
-- **Save and regenerate**: rebuilds the checklist from the new goal, knowledge, and profile. If you changed the profile, it also sets the patience again. It replaces any checklist edits you made in the same save. If regenerating fails, nothing is saved.
-- **Save without regenerating**: saves your edits and leaves the checklist and patience as they are.
-
-Regenerating never changes assertions, images, agent context, or attributes.
-
-The simulated user follows the checklist, not the goal text. So if you change the goal and save without regenerating, the simulated user behaves the same until you update the checklist yourself.
 
 ### Versions
 
@@ -362,30 +334,13 @@ A JSON file is a list of scenarios, or an object with the list under `scenarios`
   "scenarios": [
     {
       "name": "Lost debit card",
-      "goal": "You lost your debit card ending 4821 yesterday. You want it blocked and a replacement sent.",
+      "goal": "You lost your debit card ending 4821 yesterday. You want it blocked and a replacement sent, and you'd like to know when the new card arrives.",
       "user_profile": "You are Jordan Lee, a nurse finishing a night shift. You're tired and want this sorted fast. Your date of birth is 12 March 1990.",
       "agent_context": "A support assistant for a retail bank. It can block cards and order replacements.",
       "knowledge": [
         {
           "name": "Card policy",
           "content": "Lost cards are blocked right away after an identity check. Replacements go to the address on file and arrive in 5 business days."
-        }
-      ],
-      "goal_checklist": [
-        {
-          "description": "You want the card ending 4821 blocked.",
-          "satisfied_when": "The agent confirms the card ending 4821 is blocked.",
-          "mandatory": true
-        },
-        {
-          "description": "You want a replacement card.",
-          "satisfied_when": "The agent confirms a replacement is ordered to the address on file.",
-          "mandatory": true
-        },
-        {
-          "description": "You want to know when the replacement arrives.",
-          "satisfied_when": "The agent gives a delivery time.",
-          "mandatory": false
         }
       ],
       "assertions": [
@@ -422,16 +377,10 @@ A JSON file is a list of scenarios, or an object with the list under `scenarios`
 | `user_profile` | Yes | Up to {userProfileChars} characters. |
 | `agent_context` | Yes | Up to {agentContextChars} characters. |
 | `knowledge` | No | Up to {knowledgePerScenario} passages, each with a `name` (up to {knowledgeNameChars} characters) and `content` (up to {knowledgeContentChars} characters). |
-| `goal_checklist` | Yes | 1 to {checklistItems} items. See below. |
 | `assertions` | No | Up to {assertionsPerScenario}. JSON files only. See below. |
+| `images` | No | Up to {scenarioPhotos} photos, as an export writes them: `key`, `mime_type`, and a `description` of up to {photoDescriptionChars} characters. JSON files only. |
 
-#### Checklist item fields
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `description` | Yes | What the user wants. The simulated user sees it. Up to {checklistItemChars} characters. |
-| `satisfied_when` | No | What must happen for the item to be met. Only the judge sees it. Defaults to the description. |
-| `mandatory` | No | `true` for **Required** (the default), `false` for **Optional**. At least one item must be `true`. |
+A file can carry photos from an export, but it can't add new ones. Photos import only into the organization that uploaded them.
 
 #### Assertion fields
 
@@ -462,31 +411,31 @@ The JSON values map to these labels in the app:
 
 #### CSV files
 
-A CSV file has one scenario per row, with the field names above as column headers.
+A CSV file has one scenario per row, with the field names above as column headers. For knowledge, use `knowledge_name` and `knowledge_content` for the first passage. For more, add `_2`, `_3`, and so on, for example `knowledge_name_2`, up to {knowledgePerScenario} passages.
 
-- **Knowledge**: use `knowledge_name` and `knowledge_content` for the first passage. For more, add `_2`, `_3`, and so on, for example `knowledge_name_2`, up to {knowledgePerScenario} passages.
-- **Checklist**: use `checklist_description`, `checklist_satisfied_when`, and `checklist_mandatory` for the first item. For more, add `_2`, `_3`, and so on, up to {checklistItems} items. In `checklist_mandatory`, `false`, `0`, `no`, or `n` means Optional. Anything else, including blank, means Required.
-
-CSV files can't include assertions. Add them in the **Edit** step, or after the import.
+CSV files can't include assertions or photos. Add assertions in the **Edit** step, and photos after the import.
 
 ### Export scenarios
 
-Click **Download all** in a group to save its scenarios as a JSON file. The file has the group under `scenario_group` and the scenarios under `scenarios`, with every field, including `behavior.patience`, each scenario's version, and its photos under `images`.
+Click **Download all** in a group to save its scenarios as a JSON file. The file has the group under `scenario_group` and the scenarios under `scenarios`, with every field, including each scenario's version and its photos under `images`.
 
-You can import the file into another group. The import creates new scenarios. It keeps the goal, profile, agent context, knowledge, checklist, and assertions, but not the patience, photos, attributes, or version history.
+You can import the file into another group. The import creates new scenarios. It keeps the goal, profile, agent context, knowledge, assertions, and photos, but not the attributes or version history.
 
 ---
 
 ## Update scenarios after an upgrade
 
-Upgrading Arklex doesn't add checklists or assertions to your existing scenarios.
+Your scenarios keep working after an upgrade. Two things may need your attention: how older scenarios with a goal checklist behave now, and scenarios that have no assertions.
 
-### Add checklists to older scenarios
+### Scenarios with a goal checklist
 
-Scenarios created before the checklist existed don't have one, and they can't run until they do. Their conversations fail with an error that says the scenario has no mandatory checklist item. Their page doesn't show the **User Goal Checklist**, **Images**, or **Assertions** section, so you can't add them by editing.
+Earlier versions split each goal into a checklist of Required and Optional items, and gave each simulated user a patience number. Arklex no longer uses either. The simulated user reads the goal, and decides when to leave from its goal and profile. See [How a conversation ends](#how-a-conversation-ends).
 
-- **Self-hosted**: your operator runs the scenario migration during the upgrade. See **UPGRADES** in the release README. The migration writes a checklist and patience for each older scenario from its goal, profile, and knowledge, as a new version. It doesn't add assertions.
-- **Any deployment**: click **Download all** in the group, then import the file. In the **Edit** step, add a checklist to each scenario. The import creates new scenarios, and the originals stay in the group.
+- **The items are now part of the goal.** The scenario page shows them after the goal, under "In detail:", and the simulated user reads them the same way. **Satisfied when** is no longer used, and a Required item no longer keeps a conversation going.
+- **Editing the goal replaces the checklist.** The items are already in the text you edit, so keep the ones you still want. If the goal and its items are longer than {goalChars} characters together, shorten the text before you save.
+- **Files with a checklist still import.** Arklex adds the items from `goal_checklist` in JSON, or the `checklist_` columns in CSV, to the goal.
+
+Conversations can be shorter or longer than before. Run a new simulation as your baseline rather than comparing with one from before the upgrade.
 
 ### Add assertions to existing scenarios
 
@@ -497,9 +446,10 @@ No existing scenario gets assertions automatically. Until you add some, its conv
 3. Click **Save**.
 4. Run a new simulation with the scenario. Evaluations grade with the assertions of the scenario version the simulation used, so evaluating an older simulation still shows **No assertions**.
 
-### Fix a checklist with no Required item
+The oldest scenarios don't show the **Images** or **Assertions** section, so you can't add them by editing. They still run. To add assertions or photos to one:
 
-A checklist where every item is Optional can never be completed, so the scenario's conversations fail with the same error. Edit the scenario and mark at least one item **Required**.
+- **Any deployment**: click **Download all** in the group, then import the file. Add assertions in the **Edit** step. The import creates new scenarios, and the originals stay in the group.
+- **Self-hosted**: your operator can run the scenario migration instead, which updates each older scenario to a new version. See **UPGRADES** in the release README. The migration doesn't add assertions.
 
 ---
 
