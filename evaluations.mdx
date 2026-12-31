@@ -169,7 +169,7 @@ Click a conversation in any tab to open it. Use the left and right arrows to mov
 - **Metrics**: collapsed by default. Shows the conversation scoped scores, and the mean and median of each turn scoped metric.
 - **Assertions**: each assertion with its kind, what it checks, the reason for its result, and **Pass**, **Fail**, or **Inconclusive**. For **Tool calls** assertions, click **Show calls** to compare the expected calls with the actual, missing, and unexpected ones. This is where you see why a conversation failed.
 - **Scenario**: the goal, profile, and knowledge behind the conversation. Click **Open scenario** to edit it.
-- **Conversation Transcript**: click **metrics** under an agent turn to see that turn's scores. For a label, click the info icon to read the judge's reasoning. Photos the simulated user sent and images your agent returned show under their messages. The judge doesn't see the images. It reads each photo's description and the text of the agent's reply.
+- **Conversation Transcript**: click **metrics** under an agent turn to see that turn's scores. For a label, click the info icon to read the judge's reasoning. Photos the simulated user sent and images your agent returned show under their messages. By default, the judge reads each photo's description and the text of the agent's reply, not the images. A custom metric can show it the images too. See [Let the judge see images](/metrics#let-the-judge-see-images).
 
 Click **Download** to save the transcript as a text file, or **Comments** to discuss the conversation with your team. See [Add comments](/annotations#add-comments).
 
@@ -189,8 +189,8 @@ A simulated-user evaluation checks how well the simulated user played its part, 
 
 The results have two tabs:
 
-- **Overview**: **Metrics** shows how often the simulated user **Stays on persona**, how many **Conversations kept on goal**, how often **Required sub-goals raised**, and how often it **Passes for a real user**, each as passed out of checked. Higher is better. **Failure patterns** shows how often each problem the judge looks for showed up. Lower is better. Expand a row to see the conversations.
-- **Conversations**: a table with **Conv #**, **Scenario Name**, **In character**, **Off-goal turns**, **Required sub-goals**, and **Issues** for each conversation.
+- **Overview**: **Metrics** shows how often the simulated user **Stays on persona**, how many **Conversations kept on goal**, how often it raised everything it came for (**Required sub-goals raised**), and how often it **Passes for a real user**, each as passed out of checked. Higher is better. **Failure patterns** shows how often each problem the judge looks for showed up. Lower is better. Expand a row to see the conversations.
+- **Conversations**: a table with **Conv #**, **Scenario Name**, **In character**, **Off-goal turns**, **Required sub-goals**, and **Issues** for each conversation. Open a conversation to see whether the simulated user asked for its whole goal: **Goal raised** or **Goal not fully raised**. Older scenarios with a goal checklist show how many required sub-goals were raised instead.
 
 Simulated-user evaluations don't have annotation tabs.
 
